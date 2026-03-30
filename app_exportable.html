@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Obra · P26010 · LA LIGA FCB</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: system-ui, sans-serif; background: #f8fafc; min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+const PARTIDAS_RAW = [
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Periféricos", desc: "Instalación cámara bullet", cantidad: 144, ud: "u", pmo: 32.47, pmat: 0, suministraMaterial: "cliente", hEst: 0.859 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Periféricos", desc: "Instalación cámara minidomo", cantidad: 11, ud: "u", pmo: 30.47, pmat: 0, suministraMaterial: "cliente", hEst: 0.806 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Periféricos", desc: "Instalación cámara domo", cantidad: 58, ud: "u", pmo: 32.97, pmat: 0, suministraMaterial: "cliente", hEst: 0.872 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Periféricos", desc: "Instalación cámara panorámica", cantidad: 1, ud: "u", pmo: 39.39, pmat: 0, suministraMaterial: "cliente", hEst: 1.042 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Cableado y Canalización", desc: "Cable UTP Cat6 Cca", cantidad: 7410, ud: "ml", pmo: 1.12, pmat: 0.53, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Cableado y Canalización", desc: "Certificación cable UTP Cat6", cantidad: 213, ud: "u", pmo: 7.05, pmat: 0, suministraMaterial: "yo", hEst: 0.187 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Cableado y Canalización", desc: "Tubo PVC corrugado M20", cantidad: 1436, ud: "ml", pmo: 1.86, pmat: 0.22, suministraMaterial: "yo", hEst: 0.049 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Cableado y Canalización", desc: "Tubo rígido M20", cantidad: 1437, ud: "ml", pmo: 6.84, pmat: 0.89, suministraMaterial: "yo", hEst: 0.181 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Cableado y Canalización", desc: "Tubo rígido M25", cantidad: 309, ud: "ml", pmo: 7.28, pmat: 1.01, suministraMaterial: "yo", hEst: 0.193 },
+  { sistema: "SISTEMA CCTV-UCO", capitulo: "Cableado y Canalización", desc: "Cajas de derivación", cantidad: 208, ud: "u", pmo: 7.18, pmat: 1.16, suministraMaterial: "yo", hEst: 0.190 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Periféricos", desc: "Altavoz de techo empotrable", cantidad: 1269, ud: "u", pmo: 20.00, pmat: 0, suministraMaterial: "cliente", hEst: 0.529 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Periféricos", desc: "Altavoz de techo en superficie", cantidad: 1, ud: "u", pmo: 19.84, pmat: 0.16, suministraMaterial: "yo", hEst: 0.525 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Periféricos", desc: "Proyector acústico", cantidad: 469, ud: "u", pmo: 27.59, pmat: 0.41, suministraMaterial: "yo", hEst: 0.730 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Periféricos", desc: "Caja acústica musical", cantidad: 148, ud: "u", pmo: 29.48, pmat: 0.52, suministraMaterial: "yo", hEst: 0.780 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Periféricos", desc: "Bocina acústica exponencial", cantidad: 68, ud: "u", pmo: 30.99, pmat: 1.01, suministraMaterial: "yo", hEst: 0.820 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Periféricos", desc: "Tarjeta supervisión de línea", cantidad: 204, ud: "u", pmo: 10.00, pmat: 0, suministraMaterial: "cliente", hEst: 0.265 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Cable ignífugo SZI 2x1,5mm", cantidad: 14368, ud: "ml", pmo: 1.13, pmat: 0.93, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Cable ignífugo SZI 2x2,5mm", cantidad: 1, ud: "ml", pmo: 1.13, pmat: 1.25, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Cable ignífugo SZI 2x4mm", cantidad: 8904, ud: "ml", pmo: 1.13, pmat: 1.75, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Cable UTP Cat6 Cca", cantidad: 180, ud: "ml", pmo: 1.13, pmat: 0.52, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Certificación cable UTP Cat6", cantidad: 3, ud: "u", pmo: 7.05, pmat: 0, suministraMaterial: "yo", hEst: 0.187 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Fibra óptica 8F monomodo LSZH", cantidad: 823, ud: "ml", pmo: 1.78, pmat: 0.87, suministraMaterial: "yo", hEst: 0.047 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Tubo PVC corrugado M20", cantidad: 2190, ud: "ml", pmo: 1.85, pmat: 0.22, suministraMaterial: "yo", hEst: 0.049 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Tubo PVC corrugado M25", cantidad: 4362, ud: "ml", pmo: 2.59, pmat: 0.29, suministraMaterial: "yo", hEst: 0.069 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Tubo rígido M20", cantidad: 7920, ud: "ml", pmo: 6.42, pmat: 1.30, suministraMaterial: "yo", hEst: 0.170 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Tubo rígido M25", cantidad: 13712, ud: "ml", pmo: 6.80, pmat: 1.49, suministraMaterial: "yo", hEst: 0.180 },
+  { sistema: "SISTEMA MEGAFONÍA EVAC", capitulo: "Cableado y Canalización", desc: "Cajas de derivación", cantidad: 633, ud: "u", pmo: 6.80, pmat: 1.54, suministraMaterial: "yo", hEst: 0.180 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Periféricos", desc: "Torniquete de paso", cantidad: 259, ud: "u", pmo: 147.39, pmat: 2.61, suministraMaterial: "yo", hEst: 3.900 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Periféricos", desc: "Torniquete de paso PMR", cantidad: 12, ud: "u", pmo: 147.39, pmat: 2.61, suministraMaterial: "yo", hEst: 3.900 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Periféricos", desc: "Cuadro de Mando y Protección torniquetes", cantidad: 81, ud: "u", pmo: 147.39, pmat: 2.61, suministraMaterial: "yo", hEst: 3.900 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Cable UTP Cat6 Cca", cantidad: 18350, ud: "ml", pmo: 1.13, pmat: 0.52, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Certificación cable UTP Cat6", cantidad: 351, ud: "u", pmo: 7.05, pmat: 0, suministraMaterial: "yo", hEst: 0.187 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Cable alimentación 12x1,5mm", cantidad: 1192, ud: "ml", pmo: 1.21, pmat: 4.85, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Cable alimentación 3x4mm", cantidad: 7695, ud: "ml", pmo: 1.13, pmat: 2.26, suministraMaterial: "yo", hEst: 0.030 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo PVC corrugado M32", cantidad: 797, ud: "ml", pmo: 2.83, pmat: 0.88, suministraMaterial: "yo", hEst: 0.075 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo PVC corrugado M40", cantidad: 737, ud: "ml", pmo: 3.78, pmat: 1.58, suministraMaterial: "yo", hEst: 0.100 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo rígido M25", cantidad: 2111, ud: "ml", pmo: 7.18, pmat: 1.11, suministraMaterial: "yo", hEst: 0.190 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo rígido M32", cantidad: 800, ud: "ml", pmo: 7.18, pmat: 1.92, suministraMaterial: "yo", hEst: 0.190 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo rígido M40", cantidad: 300, ud: "ml", pmo: 7.18, pmat: 2.67, suministraMaterial: "yo", hEst: 0.190 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo acero enchufable M32", cantidad: 402, ud: "ml", pmo: 7.56, pmat: 3.51, suministraMaterial: "yo", hEst: 0.200 },
+  { sistema: "SISTEMA CONTROL DE ACCESOS", capitulo: "Cableado y Canalización", desc: "Tubo acero enchufable M40", cantidad: 397, ud: "ml", pmo: 8.31, pmat: 4.77, suministraMaterial: "yo", hEst: 0.220 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Caja derivación metálica 100x100", cantidad: 12, ud: "u", pmo: 9.45, pmat: 17.19, suministraMaterial: "yo", hEst: 0.250 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Caja derivación metálica 150x100", cantidad: 33, ud: "u", pmo: 12.09, pmat: 25.48, suministraMaterial: "yo", hEst: 0.320 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Tubo acero enchufable M20", cantidad: 873, ud: "ml", pmo: 7.18, pmat: 2.91, suministraMaterial: "yo", hEst: 0.190 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Tubo acero enchufable M25", cantidad: 305, ud: "ml", pmo: 8.31, pmat: 2.61, suministraMaterial: "yo", hEst: 0.220 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Tubo acero enchufable M32", cantidad: 2, ud: "ml", pmo: 8.31, pmat: 3.50, suministraMaterial: "yo", hEst: 0.220 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Tubo acero enchufable M40", cantidad: 1, ud: "ml", pmo: 8.31, pmat: 4.45, suministraMaterial: "yo", hEst: 0.220 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Caja derivación PVC 150x100", cantidad: 144, ud: "u", pmo: 9.45, pmat: 2.31, suministraMaterial: "yo", hEst: 0.250 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Soporte caja derivación alta resistencia", cantidad: 15, ud: "u", pmo: 3.78, pmat: 0.37, suministraMaterial: "yo", hEst: 0.100 },
+  { sistema: "AMPLIACIONES", capitulo: "Precio Unitario Ampliaciones", desc: "Tubo PVC corrugado libre halógenos M32", cantidad: 354, ud: "ml", pmo: 2.83, pmat: 1.16, suministraMaterial: "yo", hEst: 0.075 },
+];
+
+const PARTIDAS = PARTIDAS_RAW.map((p, i) => ({ ...p, id: i }));
+const SISTEMAS = [...new Set(PARTIDAS.map(p => p.sistema))];
+const fmt = n => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtH = n => n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// localStorage persistence (works outside Claude)
+const LS = {
+  get: key => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch(e) { return null; } },
+  set: (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+};
+
+const lbl = { display:"block", fontSize:12, fontWeight:600, color:"#475569", marginBottom:4 };
+const inp = { width:"100%", padding:"8px 10px", borderRadius:7, border:"1px solid #cbd5e1", fontSize:13, boxSizing:"border-box", background:"#fff" };
+const inpSm = { padding:"3px 6px", borderRadius:5, border:"1px solid #1d4ed8", fontSize:12, boxSizing:"border-box", background:"#fff" };
+const TABS = [
+  { id:"parte", label:"📋 Parte diario" },
+  { id:"operarios", label:"👷 Operarios" },
+  { id:"jornadas", label:"⏱️ Jornadas MO" },
+  { id:"resumen", label:"📊 Resumen obra" },
+  { id:"rendimiento", label:"📈 Rendimiento" },
+  { id:"certificacion", label:"📄 Certificación" },
+];
+
+function App() {
+  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState("parte");
+  const [partes, setPartesState] = useState([]);
+  const [operarios, setOperariosState] = useState([]);
+  const [jornadas, setJornadasState] = useState([]);
+  const [filtroSistema, setFiltroSistema] = useState("TODOS");
+
+  useEffect(() => {
+    setPartesState(LS.get("obra_partes") || []);
+    setOperariosState(LS.get("obra_operarios") || [
+      { id:1, nombre:"Operario 1", categoria:"Oficial 1ª", precioHora:22.00 },
+      { id:2, nombre:"Operario 2", categoria:"Oficial 2ª", precioHora:18.00 },
+    ]);
+    setJornadasState(LS.get("obra_jornadas") || []);
+    setReady(true);
+  }, []);
+
+  const setPartes = fn => setPartesState(prev => { const n = typeof fn==="function"?fn(prev):fn; LS.set("obra_partes",n); return n; });
+  const setOperarios = fn => setOperariosState(prev => { const n = typeof fn==="function"?fn(prev):fn; LS.set("obra_operarios",n); return n; });
+  const setJornadas = fn => setJornadasState(prev => { const n = typeof fn==="function"?fn(prev):fn; LS.set("obra_jornadas",n); return n; });
+
+  const [fecha, setFecha] = useState(new Date().toISOString().slice(0,10));
+  const [sistemaFiltro, setSistemaFiltro] = useState(SISTEMAS[0]);
+  const [capituloFiltro, setCapituloFiltro] = useState("");
+  const [partidaId, setPartidaId] = useState("");
+  const [cantidad, setCantidad] = useState("");
+  const [matCliente, setMatCliente] = useState(false);
+  const [nota, setNota] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const [editParteId, setEditParteId] = useState(null);
+  const [editParte, setEditParte] = useState({});
+  const [opNombre, setOpNombre] = useState("");
+  const [opCategoria, setOpCategoria] = useState("Oficial 1ª");
+  const [opPrecio, setOpPrecio] = useState("");
+  const [opSelId, setOpSelId] = useState(null);
+  const [editOpId, setEditOpId] = useState(null);
+  const [editOpFields, setEditOpFields] = useState({});
+  const [jFecha, setJFecha] = useState(new Date().toISOString().slice(0,10));
+  const [jOperarioId, setJOperarioId] = useState("");
+  const [jHoras, setJHoras] = useState("");
+  const [jPrecioHora, setJPrecioHora] = useState("");
+  const [jPrecioOverride, setJPrecioOverride] = useState(false);
+  const [jNota, setJNota] = useState("");
+  const [jSuccessMsg, setJSuccessMsg] = useState("");
+  const [editJornadaId, setEditJornadaId] = useState(null);
+  const [editJornada, setEditJornada] = useState({});
+  const [certDesde, setCertDesde] = useState("");
+  const [certHasta, setCertHasta] = useState(new Date().toISOString().slice(0,10));
+  const [certNombre, setCertNombre] = useState("Certificación 1");
+
+  const capitulosFiltrados = useMemo(() => [...new Set(PARTIDAS.filter(p=>p.sistema===sistemaFiltro).map(p=>p.capitulo))], [sistemaFiltro]);
+  const partidasFiltradas = useMemo(() => PARTIDAS.filter(p=>p.sistema===sistemaFiltro&&(!capituloFiltro||p.capitulo===capituloFiltro)), [sistemaFiltro,capituloFiltro]);
+  const partidaSeleccionada = PARTIDAS.find(p=>p.id===Number(partidaId));
+
+  const handleAddParte = () => {
+    if (!partidaId||!cantidad||Number(cantidad)<=0) return;
+    const p = PARTIDAS.find(p=>p.id===Number(partidaId));
+    setPartes(prev=>[...prev,{ id:Date.now(), fecha, sistema:p.sistema, capitulo:p.capitulo, partidaId:p.id, desc:p.desc, ud:p.ud, cantidad:Number(cantidad), pmo:p.pmo, pmat:matCliente?0:p.pmat, materialCliente:matCliente, nota }]);
+    setCantidad(""); setNota("");
+    setSuccessMsg("✓ Registrado"); setTimeout(()=>setSuccessMsg(""),2500);
+  };
+  const startEditParte = r => { setEditParteId(r.id); setEditParte({ fecha:r.fecha, cantidad:r.cantidad, nota:r.nota||"", materialCliente:r.materialCliente }); };
+  const saveEditParte = id => {
+    const val = Number(editParte.cantidad);
+    if (!isNaN(val)&&val>0) setPartes(prev=>prev.map(p=>p.id===id?{...p,fecha:editParte.fecha,cantidad:val,nota:editParte.nota,materialCliente:editParte.materialCliente,pmat:editParte.materialCliente?0:PARTIDAS.find(x=>x.id===p.partidaId)?.pmat??p.pmat}:p));
+    setEditParteId(null);
+  };
+  const handleAddOperario = () => {
+    if (!opNombre||!opPrecio) return;
+    setOperarios(prev=>[...prev,{ id:Date.now(), nombre:opNombre, categoria:opCategoria, precioHora:Number(opPrecio) }]);
+    setOpNombre(""); setOpPrecio("");
+  };
+  const handleDeleteOperario = id => { setOperarios(prev=>prev.filter(o=>o.id!==id)); if(opSelId===id)setOpSelId(null); };
+  const startEditOp = o => { setEditOpId(o.id); setEditOpFields({ nombre:o.nombre, categoria:o.categoria, precioHora:String(o.precioHora) }); };
+  const saveEditOp = id => {
+    const v = Number(editOpFields.precioHora);
+    if (editOpFields.nombre&&!isNaN(v)&&v>0) setOperarios(prev=>prev.map(o=>o.id===id?{...o,nombre:editOpFields.nombre,categoria:editOpFields.categoria,precioHora:v}:o));
+    setEditOpId(null);
+  };
+  const handleAddJornada = () => {
+    if (!jOperarioId||!jHoras||Number(jHoras)<=0) return;
+    const op = operarios.find(o=>o.id===Number(jOperarioId));
+    const precio = jPrecioOverride&&jPrecioHora!==""?Number(jPrecioHora):op.precioHora;
+    setJornadas(prev=>[...prev,{ id:Date.now(), fecha:jFecha, operarioId:op.id, nombre:op.nombre, categoria:op.categoria, horas:Number(jHoras), precioHora:precio, precioOverride:jPrecioOverride&&Number(jPrecioHora)!==op.precioHora, coste:Number(jHoras)*precio, nota:jNota }]);
+    setJHoras(""); setJNota(""); setJPrecioOverride(false);
+    setJSuccessMsg("✓ Jornada registrada"); setTimeout(()=>setJSuccessMsg(""),2500);
+  };
+  const handleDeleteJornada = id => setJornadas(prev=>prev.filter(j=>j.id!==id));
+  const startEditJornada = j => { setEditJornadaId(j.id); setEditJornada({ fecha:j.fecha, horas:String(j.horas), precioHora:String(j.precioHora), nota:j.nota||"" }); };
+  const saveEditJornada = id => {
+    const h=Number(editJornada.horas),p=Number(editJornada.precioHora);
+    if (!isNaN(h)&&h>0&&!isNaN(p)&&p>0) setJornadas(prev=>prev.map(j=>j.id===id?{...j,fecha:editJornada.fecha,horas:h,precioHora:p,coste:h*p,nota:editJornada.nota}:j));
+    setEditJornadaId(null);
+  };
+
+  const resumen = useMemo(()=>PARTIDAS.map(p=>{
+    const regs=partes.filter(r=>r.partidaId===p.id);
+    const instalado=regs.reduce((s,r)=>s+r.cantidad,0);
+    return {...p,instalado,pct:p.cantidad>0?(instalado/p.cantidad)*100:0,importeMO:regs.reduce((s,r)=>s+r.cantidad*r.pmo,0),importeMat:regs.reduce((s,r)=>s+r.cantidad*r.pmat,0),hEstTotal:instalado*p.hEst};
+  }),[partes]);
+  const resumenFiltrado = filtroSistema==="TODOS"?resumen:resumen.filter(r=>r.sistema===filtroSistema);
+  const totalMO=resumen.reduce((s,r)=>s+r.importeMO,0);
+  const totalMat=resumen.reduce((s,r)=>s+r.importeMat,0);
+  const totalHEst=resumen.reduce((s,r)=>s+r.hEstTotal,0);
+  const totalCosteMO=jornadas.reduce((s,j)=>s+j.coste,0);
+  const totalHReales=jornadas.reduce((s,j)=>s+j.horas,0);
+  const rendPorSistema=useMemo(()=>SISTEMAS.map(sis=>{const p=resumen.filter(r=>r.sistema===sis);return{sistema:sis,ingMO:p.reduce((s,r)=>s+r.importeMO,0),ingMat:p.reduce((s,r)=>s+r.importeMat,0),hEst:p.reduce((s,r)=>s+r.hEstTotal,0)};}), [resumen]);
+
+  const exportarExcel = () => {
+    const pExp=partes.filter(p=>(!certDesde||p.fecha>=certDesde)&&p.fecha<=certHasta);
+    const rC=PARTIDAS.map(p=>{const regs=pExp.filter(r=>r.partidaId===p.id);const i=regs.reduce((s,r)=>s+r.cantidad,0);return{...p,instalado:i,importeMO:regs.reduce((s,r)=>s+r.cantidad*r.pmo,0),importeMat:regs.reduce((s,r)=>s+r.cantidad*r.pmat,0)};}).filter(r=>r.instalado>0);
+    const tMO=rC.reduce((s,r)=>s+r.importeMO,0),tMat=rC.reduce((s,r)=>s+r.importeMat,0);
+    const BOM="\uFEFF",sep=";";
+    const lines=[`CERTIFICACIÓN${sep}${sep}${sep}`,`Proyecto:${sep}P26010 · 26-0092_Rev1_LA LIGA - FCB CCTV-EVAC-SCA`,`Certificación:${sep}${certNombre}`,`Período:${sep}${certDesde||"Inicio"} → ${certHasta}`,``,
+      `SISTEMA${sep}CAPÍTULO${sep}DESCRIPCIÓN${sep}UD${sep}CANT.${sep}MO€/ud${sep}MAT€/ud${sep}IMP.MO${sep}IMP.MAT${sep}TOTAL`,
+      ...rC.map(r=>`${r.sistema}${sep}${r.capitulo}${sep}${r.desc}${sep}${r.ud}${sep}${String(r.instalado).replace(".",",")}${sep}${r.pmo.toFixed(2).replace(".",",")}${sep}${r.pmat.toFixed(2).replace(".",",")}${sep}${r.importeMO.toFixed(2).replace(".",",")}${sep}${r.importeMat.toFixed(2).replace(".",",")}${sep}${(r.importeMO+r.importeMat).toFixed(2).replace(".",",")}`),
+      ``,`${sep.repeat(7)}TOTAL MO${sep}${sep}${tMO.toFixed(2).replace(".",",")}`,`${sep.repeat(7)}TOTAL MAT${sep}${sep}${tMat.toFixed(2).replace(".",",")}`,`${sep.repeat(7)}TOTAL${sep}${sep}${(tMO+tMat).toFixed(2).replace(".",",")}`,
+    ];
+    const blob=new Blob([BOM+lines.join("\n")],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`Cert_P26010_${certNombre.replace(/\s+/g,"_")}_${certHasta}.csv`;a.click();URL.revokeObjectURL(url);
+  };
+
+  const btnStyle = a=>({padding:"7px 14px",borderRadius:8,border:"none",cursor:"pointer",fontWeight:600,fontSize:13,background:a?"#1d4ed8":"#e5e7eb",color:a?"#fff":"#374151"});
+  const ProgressBar = ({pct})=>{const c=pct>100?"#dc2626":pct>=80?"#16a34a":"#1d4ed8";return(<div style={{display:"flex",alignItems:"center",gap:6}}><div style={{flex:1,height:6,background:"#e2e8f0",borderRadius:3}}><div style={{width:`${Math.min(pct,100)}%`,height:"100%",background:c,borderRadius:3}}/></div><span style={{fontSize:11,minWidth:38,textAlign:"right",color:c,fontWeight:pct>100?700:400}}>{pct.toFixed(0)}%</span></div>);};
+  const KPI = ({label,val,color,sub})=>(<div style={{background:"#fff",borderRadius:10,padding:"14px 18px",boxShadow:"0 1px 4px #0001",borderLeft:`4px solid ${color}`}}><div style={{fontSize:11,color:"#64748b",marginBottom:4}}>{label}</div><div style={{fontSize:18,fontWeight:700,color}}>{val}</div>{sub&&<div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{sub}</div>}</div>);
+  const EditBtns = ({onSave,onCancel})=>(<><button onClick={onSave} style={{background:"#16a34a",color:"#fff",border:"none",borderRadius:4,padding:"2px 8px",cursor:"pointer",fontSize:11,marginRight:3}}>✓</button><button onClick={onCancel} style={{background:"#94a3b8",color:"#fff",border:"none",borderRadius:4,padding:"2px 8px",cursor:"pointer",fontSize:11}}>✕</button></>);
+
+  if (!ready) return <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",color:"#64748b",fontSize:15}}>⏳ Cargando...</div>;
+
+  return (
+    <div style={{fontFamily:"system-ui,sans-serif",maxWidth:1100,margin:"0 auto",padding:16,background:"#f8fafc",minHeight:"100vh"}}>
+      <div style={{background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",borderRadius:12,padding:"16px 24px",marginBottom:20}}>
+        <div style={{fontSize:11,opacity:0.8,letterSpacing:1}}>P26010 · 26-0092_Rev1_LA LIGA - FCB CCTV-EVAC-SCA</div>
+        <div style={{fontSize:20,fontWeight:700}}>LA LIGA · FCB — Control de Instalación</div>
+      </div>
+      <div style={{display:"flex",gap:6,marginBottom:20,flexWrap:"wrap"}}>
+        {TABS.map(t=><button key={t.id} style={btnStyle(tab===t.id)} onClick={()=>setTab(t.id)}>{t.label}</button>)}
+      </div>
+
+      {tab==="parte"&&(
+        <div style={{background:"#fff",borderRadius:12,padding:24,boxShadow:"0 1px 4px #0001"}}>
+          <h2 style={{margin:"0 0 20px",fontSize:16,color:"#1e293b"}}>Registrar instalación diaria</h2>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}}>
+            <div><label style={lbl}>Fecha</label><input type="date" value={fecha} onChange={e=>setFecha(e.target.value)} style={inp}/></div>
+            <div><label style={lbl}>Sistema</label><select value={sistemaFiltro} onChange={e=>{setSistemaFiltro(e.target.value);setCapituloFiltro("");setPartidaId("");}} style={inp}>{SISTEMAS.map(s=><option key={s}>{s}</option>)}</select></div>
+            <div><label style={lbl}>Capítulo</label><select value={capituloFiltro} onChange={e=>{setCapituloFiltro(e.target.value);setPartidaId("");}} style={inp}><option value="">— Todos —</option>{capitulosFiltrados.map(c=><option key={c}>{c}</option>)}</select></div>
+            <div><label style={lbl}>Partida</label><select value={partidaId} onChange={e=>{setPartidaId(e.target.value);const p=PARTIDAS.find(x=>x.id===Number(e.target.value));if(p)setMatCliente(p.suministraMaterial==="cliente");}} style={inp}><option value="">— Selecciona partida —</option>{partidasFiltradas.map(p=><option key={p.id} value={p.id}>{p.desc} ({p.ud})</option>)}</select></div>
+          </div>
+          {partidaSeleccionada&&(<div style={{background:"#f1f5f9",borderRadius:8,padding:12,marginBottom:16,fontSize:13,display:"flex",gap:20,flexWrap:"wrap"}}><span>📦 <b>{partidaSeleccionada.cantidad} {partidaSeleccionada.ud}</b> (est.)</span><span>🔧 MO/ud: <b>{fmt(partidaSeleccionada.pmo)} €</b></span>{partidaSeleccionada.pmat>0&&<span>🧱 Mat/ud: <b>{fmt(partidaSeleccionada.pmat)} €</b></span>}<span>⏱️ <b>{partidaSeleccionada.hEst} h/ud</b></span><span style={{color:partidaSeleccionada.suministraMaterial==="yo"?"#16a34a":"#b45309"}}>{partidaSeleccionada.suministraMaterial==="yo"?"✅ Material: tú":"⚠️ Material: cliente"}</span></div>)}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:16,marginBottom:16}}>
+            <div><label style={lbl}>Cantidad instalada hoy</label><input type="number" min="0" step="0.01" placeholder="0" value={cantidad} onChange={e=>setCantidad(e.target.value)} style={inp}/></div>
+            <div style={{display:"flex",flexDirection:"column",justifyContent:"flex-end",paddingBottom:8}}><label style={{display:"flex",alignItems:"center",gap:8,cursor:"pointer",fontSize:14}}><input type="checkbox" checked={matCliente} onChange={e=>setMatCliente(e.target.checked)}/><span>Material del <b>cliente</b></span></label></div>
+            <div><label style={lbl}>Nota</label><input type="text" placeholder="Observaciones..." value={nota} onChange={e=>setNota(e.target.value)} style={inp}/></div>
+          </div>
+          {cantidad&&partidaSeleccionada&&(<div style={{background:"#eff6ff",border:"1px solid #bfdbfe",borderRadius:8,padding:12,marginBottom:16,fontSize:13,display:"flex",gap:20,flexWrap:"wrap"}}><span>💰 MO: <b>{fmt(Number(cantidad)*partidaSeleccionada.pmo)} €</b></span>{!matCliente&&partidaSeleccionada.pmat>0&&<span>🧱 Mat: <b>{fmt(Number(cantidad)*partidaSeleccionada.pmat)} €</b></span>}<span>📊 Total: <b>{fmt(Number(cantidad)*(partidaSeleccionada.pmo+(matCliente?0:partidaSeleccionada.pmat)))} €</b></span><span>⏱️ <b>{(Number(cantidad)*partidaSeleccionada.hEst).toFixed(1)} h</b></span></div>)}
+          <button onClick={handleAddParte} disabled={!partidaId||!cantidad} style={{background:"#1d4ed8",color:"#fff",border:"none",borderRadius:8,padding:"10px 28px",fontWeight:700,fontSize:15,cursor:"pointer",opacity:(!partidaId||!cantidad)?0.5:1}}>✓ Registrar parte</button>
+          {successMsg&&<span style={{marginLeft:16,color:"#16a34a",fontWeight:600}}>{successMsg}</span>}
+          {partes.length>0&&(<div style={{marginTop:24,overflowX:"auto"}}><div style={{fontSize:13,fontWeight:600,color:"#1e293b",marginBottom:10}}>Partes registrados ({partes.length})</div><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#1e293b",color:"#fff"}}>{["Fecha","Sistema","Partida","Cant.","Ud","Mat.Cli","MO €","Mat €","Total €","Nota",""].map(h=><th key={h} style={{padding:"8px 7px",textAlign:"left"}}>{h}</th>)}</tr></thead><tbody>{[...partes].reverse().map((r,i)=>{const isEd=editParteId===r.id;return(<tr key={r.id} style={{background:isEd?"#fefce8":i%2===0?"#fff":"#f8fafc",borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"6px 7px"}}>{isEd?<input type="date" value={editParte.fecha} onChange={e=>setEditParte(p=>({...p,fecha:e.target.value}))} style={{...inpSm,width:120}}/>:r.fecha}</td><td style={{padding:"6px 7px",fontSize:11,color:"#64748b"}}>{r.sistema.replace("SISTEMA ","")}</td><td style={{padding:"6px 7px"}}>{r.desc}</td><td style={{padding:"6px 7px",textAlign:"right",fontWeight:700}}>{isEd?<input type="number" min="0" step="0.01" value={editParte.cantidad} onChange={e=>setEditParte(p=>({...p,cantidad:e.target.value}))} style={{...inpSm,width:70}} autoFocus/>:r.cantidad}</td><td style={{padding:"6px 7px"}}>{r.ud}</td><td style={{padding:"6px 7px",textAlign:"center"}}>{isEd?<input type="checkbox" checked={editParte.materialCliente} onChange={e=>setEditParte(p=>({...p,materialCliente:e.target.checked}))}/>:(r.materialCliente?"✅":"—")}</td><td style={{padding:"6px 7px",textAlign:"right"}}>{fmt(r.cantidad*r.pmo)}</td><td style={{padding:"6px 7px",textAlign:"right"}}>{r.pmat>0?fmt(r.cantidad*r.pmat):"—"}</td><td style={{padding:"6px 7px",textAlign:"right",fontWeight:700}}>{fmt(r.cantidad*(r.pmo+r.pmat))}</td><td style={{padding:"6px 7px",color:"#64748b",fontSize:11}}>{isEd?<input type="text" value={editParte.nota} onChange={e=>setEditParte(p=>({...p,nota:e.target.value}))} style={{...inpSm,width:100}}/>:(r.nota||"—")}</td><td style={{padding:"6px 7px",whiteSpace:"nowrap"}}>{isEd?<EditBtns onSave={()=>saveEditParte(r.id)} onCancel={()=>setEditParteId(null)}/>:<><button onClick={()=>startEditParte(r)} style={{background:"#f1f5f9",border:"1px solid #cbd5e1",borderRadius:4,padding:"2px 7px",cursor:"pointer",fontSize:11,marginRight:3}}>✏️</button><button onClick={()=>setPartes(prev=>prev.filter(p=>p.id!==r.id))} style={{background:"#fee2e2",border:"1px solid #fca5a5",borderRadius:4,padding:"2px 7px",cursor:"pointer",fontSize:11}}>🗑️</button></>}</td></tr>);})}</tbody></table></div>)}
+        </div>
+      )}
+
+      {tab==="operarios"&&(()=>{
+        const opSel=operarios.find(o=>o.id===opSelId);
+        const jornadasOp=opSel?[...jornadas].filter(j=>j.operarioId===opSel.id).sort((a,b)=>b.fecha.localeCompare(a.fecha)):[];
+        const meses={};jornadasOp.forEach(j=>{const m=j.fecha.slice(0,7);if(!meses[m])meses[m]={horas:0,coste:0};meses[m].horas+=j.horas;meses[m].coste+=j.coste;});
+        const hoy=new Date();const dias14=Array.from({length:14},(_,i)=>{const d=new Date(hoy);d.setDate(hoy.getDate()-13+i);return d.toISOString().slice(0,10);});
+        const maxH=Math.max(...dias14.map(d=>jornadasOp.filter(j=>j.fecha===d).reduce((s,j)=>s+j.horas,0)),1);
+        return(<div style={{display:"grid",gridTemplateColumns:opSel?"340px 1fr":"1fr",gap:16}}>
+          <div>
+            <div style={{background:"#fff",borderRadius:12,padding:20,boxShadow:"0 1px 4px #0001",marginBottom:12}}>
+              <h2 style={{margin:"0 0 14px",fontSize:15,color:"#1e293b"}}>Nuevo operario</h2>
+              <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                <div><label style={lbl}>Nombre y apellido</label><input type="text" placeholder="Ej: Juan García" value={opNombre} onChange={e=>setOpNombre(e.target.value)} style={inp}/></div>
+                <div><label style={lbl}>Categoría</label><select value={opCategoria} onChange={e=>setOpCategoria(e.target.value)} style={inp}>{["Encargado","Oficial 1ª","Oficial 2ª","Ayudante","Peón"].map(c=><option key={c}>{c}</option>)}</select></div>
+                <div><label style={lbl}>Precio base €/hora</label><input type="number" min="0" step="0.5" placeholder="22.00" value={opPrecio} onChange={e=>setOpPrecio(e.target.value)} style={inp}/></div>
+                <button onClick={handleAddOperario} disabled={!opNombre||!opPrecio} style={{background:"#1d4ed8",color:"#fff",border:"none",borderRadius:8,padding:9,fontWeight:700,cursor:"pointer",opacity:(!opNombre||!opPrecio)?0.5:1}}>+ Añadir operario</button>
+              </div>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              {operarios.map(o=>{const hs=jornadas.filter(j=>j.operarioId===o.id).reduce((s,j)=>s+j.horas,0);const coste=jornadas.filter(j=>j.operarioId===o.id).reduce((s,j)=>s+j.coste,0);const isActive=opSelId===o.id;const isEd=editOpId===o.id;return(
+                <div key={o.id} onClick={()=>{if(!isEd)setOpSelId(isActive?null:o.id);}} style={{background:isEd?"#fefce8":isActive?"#eff6ff":"#fff",border:isActive?"2px solid #1d4ed8":"2px solid transparent",borderRadius:10,padding:"12px 14px",cursor:"pointer",boxShadow:"0 1px 4px #0001"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                    <div style={{flex:1,marginRight:8}}>{isEd?(<div style={{display:"flex",flexDirection:"column",gap:6}} onClick={e=>e.stopPropagation()}><input value={editOpFields.nombre} onChange={e=>setEditOpFields(f=>({...f,nombre:e.target.value}))} style={{...inpSm,width:"100%"}} placeholder="Nombre"/><div style={{display:"flex",gap:6}}><select value={editOpFields.categoria} onChange={e=>setEditOpFields(f=>({...f,categoria:e.target.value}))} style={{...inpSm,flex:1}}>{["Encargado","Oficial 1ª","Oficial 2ª","Ayudante","Peón"].map(c=><option key={c}>{c}</option>)}</select><input type="number" min="0" step="0.5" value={editOpFields.precioHora} onChange={e=>setEditOpFields(f=>({...f,precioHora:e.target.value}))} style={{...inpSm,width:70}} autoFocus/><span style={{fontSize:12,alignSelf:"center"}}>€/h</span></div><div style={{display:"flex",gap:4}}><EditBtns onSave={()=>saveEditOp(o.id)} onCancel={()=>setEditOpId(null)}/></div></div>):(<><div style={{fontWeight:700,fontSize:14,color:"#1e293b"}}>{o.nombre}</div><div style={{fontSize:12,color:"#64748b"}}>{o.categoria} · <b>{fmt(o.precioHora)} €/h</b></div></>)}</div>
+                    {!isEd&&(<div style={{display:"flex",gap:4}}><button onClick={e=>{e.stopPropagation();startEditOp(o);}} style={{background:"#f1f5f9",border:"1px solid #cbd5e1",borderRadius:5,padding:"3px 7px",cursor:"pointer",fontSize:12}}>✏️</button><button onClick={e=>{e.stopPropagation();handleDeleteOperario(o.id);}} style={{background:"#fee2e2",border:"none",borderRadius:5,padding:"3px 7px",cursor:"pointer",fontSize:12}}>🗑️</button></div>)}
+                  </div>
+                  {!isEd&&(<div style={{display:"flex",gap:16,marginTop:8}}><span style={{fontSize:12}}>⏱️ <b>{fmtH(hs)} h</b></span><span style={{fontSize:12}}>💰 <b style={{color:"#dc2626"}}>{fmt(coste)} €</b></span><span style={{fontSize:12,color:"#64748b"}}>{jornadas.filter(j=>j.operarioId===o.id).length} jornadas</span></div>)}
+                </div>
+              );})}
+            </div>
+          </div>
+          {opSel&&(<div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{background:"linear-gradient(135deg,#1d4ed8,#1e40af)",color:"#fff",borderRadius:12,padding:"16px 20px"}}>
+              <div style={{fontSize:18,fontWeight:700}}>{opSel.nombre}</div>
+              <div style={{fontSize:13,opacity:0.85}}>{opSel.categoria} · {fmt(opSel.precioHora)} €/h</div>
+              <div style={{display:"flex",gap:20,marginTop:10}}>
+                <div><div style={{fontSize:11,opacity:0.7}}>Total horas</div><div style={{fontSize:20,fontWeight:700}}>{fmtH(jornadasOp.reduce((s,j)=>s+j.horas,0))} h</div></div>
+                <div><div style={{fontSize:11,opacity:0.7}}>Coste total</div><div style={{fontSize:20,fontWeight:700}}>{fmt(jornadasOp.reduce((s,j)=>s+j.coste,0))} €</div></div>
+                <div><div style={{fontSize:11,opacity:0.7}}>Jornadas</div><div style={{fontSize:20,fontWeight:700}}>{jornadasOp.length}</div></div>
+              </div>
+            </div>
+            <div style={{background:"#fff",borderRadius:12,padding:"16px 20px",boxShadow:"0 1px 4px #0001"}}>
+              <div style={{fontSize:13,fontWeight:600,color:"#1e293b",marginBottom:12}}>Horas últimos 14 días</div>
+              <div style={{display:"flex",alignItems:"flex-end",gap:4,height:70}}>{dias14.map(d=>{const h=jornadasOp.filter(j=>j.fecha===d).reduce((s,j)=>s+j.horas,0);const pct=(h/maxH)*100;return(<div key={d} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:3}}><div style={{fontSize:9,color:"#94a3b8"}}>{h>0?fmtH(h):""}</div><div style={{width:"100%",height:50,display:"flex",alignItems:"flex-end"}}><div style={{width:"100%",height:`${Math.max(pct,0)}%`,background:h>0?"#1d4ed8":"#e2e8f0",borderRadius:"3px 3px 0 0",minHeight:h>0?4:0}}/></div><div style={{fontSize:9,color:"#94a3b8",writingMode:"vertical-rl",transform:"rotate(180deg)",height:28}}>{d.slice(5)}</div></div>);})}</div>
+            </div>
+            {Object.keys(meses).length>0&&(<div style={{background:"#fff",borderRadius:12,padding:"16px 20px",boxShadow:"0 1px 4px #0001"}}><div style={{fontSize:13,fontWeight:600,color:"#1e293b",marginBottom:10}}>Resumen mensual</div><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#f1f5f9"}}>{["Mes","Horas","Coste"].map(h=><th key={h} style={{padding:"7px 10px",textAlign:"left",fontWeight:600,color:"#475569"}}>{h}</th>)}</tr></thead><tbody>{Object.entries(meses).sort((a,b)=>b[0].localeCompare(a[0])).map(([m,v],i)=>(<tr key={m} style={{background:i%2===0?"#fff":"#f8fafc",borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"7px 10px",fontWeight:600}}>{m}</td><td style={{padding:"7px 10px"}}>{fmtH(v.horas)} h</td><td style={{padding:"7px 10px",fontWeight:700,color:"#dc2626"}}>{fmt(v.coste)} €</td></tr>))}</tbody></table></div>)}
+            <div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px #0001"}}><div style={{padding:"12px 16px",borderBottom:"1px solid #e2e8f0",fontSize:13,fontWeight:600,color:"#1e293b"}}>Historial de jornadas</div>{jornadasOp.length===0?<div style={{padding:24,textAlign:"center",color:"#94a3b8"}}>Sin jornadas.</div>:(<table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#f1f5f9"}}>{["Fecha","Horas","€/hora","Coste","Nota"].map(h=><th key={h} style={{padding:"7px 10px",textAlign:"left",fontWeight:600,color:"#475569"}}>{h}</th>)}</tr></thead><tbody>{jornadasOp.map((j,i)=>(<tr key={j.id} style={{background:i%2===0?"#fff":"#f8fafc",borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"7px 10px"}}>{j.fecha}</td><td style={{padding:"7px 10px",fontWeight:700}}>{fmtH(j.horas)} h</td><td style={{padding:"7px 10px"}}>{fmt(j.precioHora)} €{j.precioOverride&&<span style={{marginLeft:4,fontSize:10,background:"#fef9c3",border:"1px solid #fde047",borderRadius:3,padding:"1px 4px",color:"#854d0e"}}>mod.</span>}</td><td style={{padding:"7px 10px",fontWeight:700,color:"#dc2626"}}>{fmt(j.coste)} €</td><td style={{padding:"7px 10px",color:"#64748b"}}>{j.nota||"—"}</td></tr>))}</tbody></table>)}</div>
+          </div>)}
+        </div>);
+      })()}
+
+      {tab==="jornadas"&&(<div>
+        <div style={{background:"#fff",borderRadius:12,padding:24,boxShadow:"0 1px 4px #0001",marginBottom:16}}>
+          <h2 style={{margin:"0 0 16px",fontSize:16,color:"#1e293b"}}>Registrar jornada de operario</h2>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 2fr 1fr 1fr 1fr auto",gap:12,alignItems:"end"}}>
+            <div><label style={lbl}>Fecha</label><input type="date" value={jFecha} onChange={e=>setJFecha(e.target.value)} style={inp}/></div>
+            <div><label style={lbl}>Operario</label><select value={jOperarioId} onChange={e=>{setJOperarioId(e.target.value);const op=operarios.find(o=>o.id===Number(e.target.value));if(op){setJPrecioHora(String(op.precioHora));setJPrecioOverride(false);}}} style={inp}><option value="">— Selecciona —</option>{operarios.map(o=><option key={o.id} value={o.id}>{o.nombre} ({fmt(o.precioHora)} €/h)</option>)}</select></div>
+            <div><label style={lbl}>Horas</label><input type="number" min="0" step="0.5" placeholder="8" value={jHoras} onChange={e=>setJHoras(e.target.value)} style={inp}/></div>
+            <div><label style={lbl}>€/hora</label><input type="number" min="0" step="0.5" value={jPrecioHora} onChange={e=>{setJPrecioHora(e.target.value);setJPrecioOverride(true);}} style={{...inp,background:jPrecioOverride?"#fef9c3":"#fff"}}/></div>
+            <div><label style={lbl}>Nota</label><input type="text" placeholder="Opcional" value={jNota} onChange={e=>setJNota(e.target.value)} style={inp}/></div>
+            <button onClick={handleAddJornada} disabled={!jOperarioId||!jHoras} style={{background:"#1d4ed8",color:"#fff",border:"none",borderRadius:8,padding:"9px 20px",fontWeight:700,cursor:"pointer",opacity:(!jOperarioId||!jHoras)?0.5:1}}>+ Registrar</button>
+          </div>
+          {jSuccessMsg&&<div style={{marginTop:10,color:"#16a34a",fontWeight:600}}>{jSuccessMsg}</div>}
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:16}}>
+          <KPI label="Total horas reales" val={fmtH(totalHReales)+" h"} color="#1d4ed8"/>
+          <KPI label="Horas estimadas" val={fmtH(totalHEst)+" h"} color="#7c3aed"/>
+          <KPI label="Coste total MO" val={fmt(totalCosteMO)+" €"} color="#dc2626" sub={`vs. ${fmt(totalMO)} € ingreso MO`}/>
+        </div>
+        <div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px #0001"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#1e293b",color:"#fff"}}>{["Fecha","Operario","Categoría","Horas","€/hora","Coste €","Nota",""].map(h=><th key={h} style={{padding:"10px 8px",textAlign:"left",fontWeight:600}}>{h}</th>)}</tr></thead><tbody>{jornadas.length===0?<tr><td colSpan={8} style={{padding:30,textAlign:"center",color:"#94a3b8"}}>Sin jornadas.</td></tr>:[...jornadas].reverse().map((j,i)=>{const isEd=editJornadaId===j.id;return(<tr key={j.id} style={{background:isEd?"#fefce8":i%2===0?"#fff":"#f8fafc",borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"7px 8px"}}>{isEd?<input type="date" value={editJornada.fecha} onChange={e=>setEditJornada(x=>({...x,fecha:e.target.value}))} style={{...inpSm,width:120}}/>:j.fecha}</td><td style={{padding:"7px 8px",fontWeight:600}}>{j.nombre}</td><td style={{padding:"7px 8px",color:"#64748b"}}>{j.categoria}</td><td style={{padding:"7px 8px",textAlign:"right",fontWeight:700}}>{isEd?<input type="number" min="0" step="0.5" value={editJornada.horas} onChange={e=>setEditJornada(x=>({...x,horas:e.target.value}))} style={{...inpSm,width:60}} autoFocus/>:`${fmtH(j.horas)} h`}</td><td style={{padding:"7px 8px",textAlign:"right"}}>{isEd?<input type="number" min="0" step="0.5" value={editJornada.precioHora} onChange={e=>setEditJornada(x=>({...x,precioHora:e.target.value}))} style={{...inpSm,width:65}}/>:<>{fmt(j.precioHora)} €{j.precioOverride&&<span style={{marginLeft:4,fontSize:10,background:"#fef9c3",border:"1px solid #fde047",borderRadius:3,padding:"1px 4px",color:"#854d0e"}}>mod.</span>}</>}</td><td style={{padding:"7px 8px",textAlign:"right",fontWeight:700,color:"#dc2626"}}>{fmt(j.coste)} €</td><td style={{padding:"7px 8px",color:"#64748b",fontSize:11}}>{isEd?<input type="text" value={editJornada.nota} onChange={e=>setEditJornada(x=>({...x,nota:e.target.value}))} style={{...inpSm,width:100}}/>:(j.nota||"—")}</td><td style={{padding:"7px 8px",whiteSpace:"nowrap"}}>{isEd?<EditBtns onSave={()=>saveEditJornada(j.id)} onCancel={()=>setEditJornadaId(null)}/>:<><button onClick={()=>startEditJornada(j)} style={{background:"#f1f5f9",border:"1px solid #cbd5e1",borderRadius:4,padding:"2px 7px",cursor:"pointer",fontSize:11,marginRight:3}}>✏️</button><button onClick={()=>handleDeleteJornada(j.id)} style={{background:"#fee2e2",border:"1px solid #fca5a5",borderRadius:4,padding:"2px 7px",cursor:"pointer",fontSize:11}}>🗑️</button></>}</td></tr>);})}</tbody></table></div>
+      </div>)}
+
+      {tab==="resumen"&&(<div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:16}}><KPI label="Total MO facturado" val={fmt(totalMO)+" €"} color="#1d4ed8"/><KPI label="Total material facturado" val={fmt(totalMat)+" €"} color="#16a34a"/><KPI label="Total facturado" val={fmt(totalMO+totalMat)+" €"} color="#7c3aed"/></div>
+        <div style={{marginBottom:12,display:"flex",gap:6,flexWrap:"wrap"}}>{["TODOS",...SISTEMAS].map(s=><button key={s} onClick={()=>setFiltroSistema(s)} style={{...btnStyle(filtroSistema===s),fontSize:11,padding:"4px 10px"}}>{s}</button>)}</div>
+        <div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px #0001"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#1e293b",color:"#fff"}}>{["Sistema","Capítulo","Partida","Ud","Ofertado","Instalado","% Avance","Importe MO","Importe Mat","Total"].map(h=><th key={h} style={{padding:"10px 8px",textAlign:"left",fontWeight:600}}>{h}</th>)}</tr></thead><tbody>{resumenFiltrado.map((r,i)=>{const bg=r.pct>100?"#fee2e2":r.pct>=80?"#dcfce7":r.pct>0?"#fef9c3":i%2===0?"#fff":"#f8fafc";return(<tr key={r.id} style={{background:bg,borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"7px 8px",fontSize:11,color:"#64748b"}}>{r.sistema}</td><td style={{padding:"7px 8px",fontSize:11,color:"#64748b"}}>{r.capitulo}</td><td style={{padding:"7px 8px"}}>{r.desc}</td><td style={{padding:"7px 8px",textAlign:"center"}}>{r.ud}</td><td style={{padding:"7px 8px",textAlign:"right",color:"#64748b"}}>{r.cantidad} <span style={{fontSize:10}}>(est.)</span></td><td style={{padding:"7px 8px",textAlign:"right",fontWeight:r.instalado>0?700:400}}>{r.instalado}</td><td style={{padding:"7px 8px",minWidth:90}}><ProgressBar pct={r.pct}/></td><td style={{padding:"7px 8px",textAlign:"right"}}>{r.importeMO>0?fmt(r.importeMO)+" €":"—"}</td><td style={{padding:"7px 8px",textAlign:"right"}}>{r.importeMat>0?fmt(r.importeMat)+" €":"—"}</td><td style={{padding:"7px 8px",textAlign:"right",fontWeight:700}}>{(r.importeMO+r.importeMat)>0?fmt(r.importeMO+r.importeMat)+" €":"—"}</td></tr>);})}</tbody></table></div>
+        <p style={{fontSize:11,color:"#94a3b8",marginTop:8}}>🔴 Rojo = supera estimación · 🟢 Verde ≥80% · 🟡 Amarillo = en curso</p>
+      </div>)}
+
+      {tab==="rendimiento"&&(()=>{
+        const margenMO=totalMO-totalCosteMO,pctM=totalMO>0?(margenMO/totalMO)*100:0,hDesv=totalHReales-totalHEst,rendH=totalHReales>0?totalMO/totalHReales:0;
+        return(<div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:20}}><KPI label="Ingreso MO facturado" val={fmt(totalMO)+" €"} color="#1d4ed8"/><KPI label="Coste real MO" val={fmt(totalCosteMO)+" €"} color="#dc2626"/><KPI label="Margen MO" val={fmt(margenMO)+" €"} color={margenMO>=0?"#16a34a":"#dc2626"} sub={`${pctM.toFixed(1)}% sobre ingreso MO`}/><KPI label="€/hora real" val={fmt(rendH)+" €/h"} color="#7c3aed" sub="Ingreso MO ÷ horas reales"/></div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:20}}><KPI label="Horas reales" val={fmtH(totalHReales)+" h"} color="#1d4ed8"/><KPI label="Horas estimadas" val={fmtH(totalHEst)+" h"} color="#7c3aed"/><KPI label="Desviación horas" val={(hDesv>=0?"+":"")+fmtH(hDesv)+" h"} color={hDesv<=0?"#16a34a":"#dc2626"} sub={hDesv<=0?"Dentro de estimación ✓":"Por encima ⚠️"}/></div>
+          <div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px #0001",marginBottom:16}}><div style={{padding:"12px 16px",borderBottom:"1px solid #e2e8f0",fontSize:13,fontWeight:700,color:"#1e293b"}}>Margen por sistema</div><table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr style={{background:"#f1f5f9"}}>{["Sistema","Ingreso MO","Ingreso Mat","Total ingreso","H. estimadas","% avance"].map(h=><th key={h} style={{padding:"9px 12px",textAlign:"left",fontWeight:600,color:"#475569",fontSize:12}}>{h}</th>)}</tr></thead><tbody>{rendPorSistema.map((r,i)=>(<tr key={r.sistema} style={{background:i%2===0?"#fff":"#f8fafc",borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"9px 12px",fontWeight:600}}>{r.sistema}</td><td style={{padding:"9px 12px",textAlign:"right"}}>{fmt(r.ingMO)} €</td><td style={{padding:"9px 12px",textAlign:"right"}}>{fmt(r.ingMat)} €</td><td style={{padding:"9px 12px",textAlign:"right",fontWeight:700}}>{fmt(r.ingMO+r.ingMat)} €</td><td style={{padding:"9px 12px",textAlign:"right"}}>{fmtH(r.hEst)} h</td><td style={{padding:"9px 12px"}}>{(()=>{const p=resumen.filter(x=>x.sistema===r.sistema);const tI=p.reduce((s,x)=>s+x.instalado,0),tO=p.reduce((s,x)=>s+x.cantidad,0);return <ProgressBar pct={tO>0?(tI/tO)*100:0}/>;})()}</td></tr>))}</tbody></table></div>
+          {jornadas.length===0&&<div style={{background:"#fef9c3",border:"1px solid #fde047",borderRadius:10,padding:16,fontSize:13,color:"#854d0e"}}>⚠️ Registra jornadas en <b>⏱️ Jornadas MO</b> para ver el margen real.</div>}
+        </div>);
+      })()}
+
+      {tab==="certificacion"&&(()=>{
+        const pExp=partes.filter(p=>(!certDesde||p.fecha>=certDesde)&&p.fecha<=certHasta);
+        const rC=PARTIDAS.map(p=>{const regs=pExp.filter(r=>r.partidaId===p.id);const i=regs.reduce((s,r)=>s+r.cantidad,0);return{...p,instalado:i,importeMO:regs.reduce((s,r)=>s+r.cantidad*r.pmo,0),importeMat:regs.reduce((s,r)=>s+r.cantidad*r.pmat,0)};}).filter(r=>r.instalado>0);
+        const tMO=rC.reduce((s,r)=>s+r.importeMO,0),tMat=rC.reduce((s,r)=>s+r.importeMat,0);
+        return(<div>
+          <div style={{background:"#fff",borderRadius:12,padding:24,boxShadow:"0 1px 4px #0001",marginBottom:16}}>
+            <h2 style={{margin:"0 0 20px",fontSize:16,color:"#1e293b"}}>Generar certificación</h2>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:16,marginBottom:20}}>
+              <div><label style={lbl}>Nombre certificación</label><input type="text" value={certNombre} onChange={e=>setCertNombre(e.target.value)} style={inp}/></div>
+              <div><label style={lbl}>Fecha desde (opcional)</label><input type="date" value={certDesde} onChange={e=>setCertDesde(e.target.value)} style={inp}/></div>
+              <div><label style={lbl}>Fecha hasta</label><input type="date" value={certHasta} onChange={e=>setCertHasta(e.target.value)} style={inp}/></div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:20}}><KPI label="MO en este período" val={fmt(tMO)+" €"} color="#1d4ed8"/><KPI label="Material en este período" val={fmt(tMat)+" €"} color="#16a34a"/><KPI label="Total certificación" val={fmt(tMO+tMat)+" €"} color="#7c3aed"/></div>
+            <button onClick={exportarExcel} disabled={pExp.length===0} style={{background:"#16a34a",color:"#fff",border:"none",borderRadius:8,padding:"11px 28px",fontWeight:700,fontSize:15,cursor:"pointer",opacity:pExp.length===0?0.4:1}}>⬇️ Descargar Excel (.csv) — {pExp.length} parte{pExp.length!==1?"s":""}</button>
+            {pExp.length===0&&<span style={{marginLeft:12,fontSize:13,color:"#94a3b8"}}>Sin partes en el período.</span>}
+          </div>
+          {rC.length>0&&(<div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px #0001"}}><div style={{padding:"12px 16px",borderBottom:"1px solid #e2e8f0",fontSize:13,fontWeight:600}}>Vista previa</div><table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}><thead><tr style={{background:"#1e293b",color:"#fff"}}>{["Sistema","Capítulo","Descripción","Ud","Cant.","MO €/ud","Mat €/ud","Importe MO","Importe Mat","Total"].map(h=><th key={h} style={{padding:"9px 8px",textAlign:"left",fontWeight:600}}>{h}</th>)}</tr></thead><tbody>{rC.map((r,i)=>(<tr key={r.id} style={{background:i%2===0?"#fff":"#f8fafc",borderBottom:"1px solid #e2e8f0"}}><td style={{padding:"7px 8px",fontSize:11,color:"#64748b"}}>{r.sistema}</td><td style={{padding:"7px 8px",fontSize:11,color:"#64748b"}}>{r.capitulo}</td><td style={{padding:"7px 8px"}}>{r.desc}</td><td style={{padding:"7px 8px",textAlign:"center"}}>{r.ud}</td><td style={{padding:"7px 8px",textAlign:"right",fontWeight:700}}>{r.instalado}</td><td style={{padding:"7px 8px",textAlign:"right"}}>{fmt(r.pmo)}</td><td style={{padding:"7px 8px",textAlign:"right"}}>{r.pmat>0?fmt(r.pmat):"—"}</td><td style={{padding:"7px 8px",textAlign:"right"}}>{fmt(r.importeMO)} €</td><td style={{padding:"7px 8px",textAlign:"right"}}>{r.importeMat>0?fmt(r.importeMat)+" €":"—"}</td><td style={{padding:"7px 8px",textAlign:"right",fontWeight:700}}>{fmt(r.importeMO+r.importeMat)} €</td></tr>))}<tr style={{background:"#1e293b",color:"#fff",fontWeight:700}}><td colSpan={7} style={{padding:"9px 8px",textAlign:"right"}}>TOTALES</td><td style={{padding:"9px 8px",textAlign:"right"}}>{fmt(tMO)} €</td><td style={{padding:"9px 8px",textAlign:"right"}}>{fmt(tMat)} €</td><td style={{padding:"9px 8px",textAlign:"right"}}>{fmt(tMO+tMat)} €</td></tr></tbody></table></div>)}
+        </div>);
+      })()}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
